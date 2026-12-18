@@ -56,9 +56,9 @@ main{max-width:1400px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-temp
 .c.bt{border-top:4px solid var(--line)}.c.bl{border-left:4px solid var(--line)}
 .c .lab{position:absolute;left:3%;bottom:3%;font:700 clamp(8px,1.15vw,13px)/1 "Atkinson Hyperlegible",sans-serif;background:#fff;color:#1b1512;border:2px solid #1b1512;border-radius:20px;padding:2px 5px;z-index:3;pointer-events:none;white-space:nowrap}
 .c .x{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(24px,5vw,60px)/1 "Bebas Neue",sans-serif;color:rgba(160,10,30,.75);z-index:2;pointer-events:none}
-.tok{position:relative;z-index:4;width:84%;height:84%;border-radius:12%;border:3px solid #1b1512;box-shadow:0 3px 0 #1b1512;pointer-events:none;overflow:visible}
-.tok .face{width:100%;height:100%;display:block;border-radius:9%}
-.tok .bdg{position:absolute;right:-10%;bottom:-10%;width:44%;height:44%;border-radius:50%;border:2px solid #1b1512;color:#fff;display:grid;place-items:center;font:400 clamp(12px,2.3vw,28px)/1 "Bebas Neue",sans-serif}
+.tok{position:absolute;inset:5%;z-index:4;border-radius:8%;border:2px solid #1b1512;box-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;overflow:hidden}
+.tok .face{width:100%;height:100%;display:block}
+.tok .bdg{position:absolute;right:0;bottom:0;width:36%;height:36%;border-radius:40% 0 0 0;border-top:2px solid #1b1512;border-left:2px solid #1b1512;color:#fff;display:grid;place-items:center;font:400 clamp(11px,2vw,24px)/1 "Bebas Neue",sans-serif}
 .c.bad .tok{outline:4px solid var(--acc);outline-offset:2px;animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .c.hl::after{content:"";position:absolute;inset:0;background:rgba(255,230,120,.28);pointer-events:none;z-index:1}
@@ -67,9 +67,9 @@ aside{display:grid;gap:16px}
 .card h2{font-size:30px;margin-bottom:6px}
 #pal{display:flex;flex-wrap:wrap;gap:8px}
 #pal button{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;font-weight:700}
-#pal .sw{position:relative;width:52px;height:52px;border-radius:8px;border:2px solid #1b1512;flex:none}
+#pal .sw{position:relative;width:56px;height:56px;border-radius:8px;border:2px solid #1b1512;flex:none;overflow:hidden}
 #pal .sw .face{width:100%;height:100%;display:block;border-radius:6px}
-#pal .sw .bdg{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:50%;border:2px solid #1b1512;color:#fff;display:grid;place-items:center;font:400 17px/1 "Bebas Neue",sans-serif}
+#pal .sw .bdg{position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:40% 0 0 0;border-width:2px 0 0 2px;border:2px solid #1b1512;color:#fff;display:grid;place-items:center;font:400 17px/1 "Bebas Neue",sans-serif}
 #pal button{padding-right:14px}
 #pal button[aria-pressed=true]{background:#1b1512;color:#fff;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
 #pal button.used{opacity:.45}
@@ -124,27 +124,66 @@ L:'<svg class="o" viewBox="0 0 40 40"><rect x="5" y="3" width="30" height="34" f
 s:'<svg class="o" viewBox="0 0 40 40"><path d="M9 8q11-6 22 0v20H9z" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="5" y="17" width="6" height="15" rx="3" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="29" y="17" width="6" height="15" rx="3" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="11" y="22" width="18" height="9" rx="2" fill="#e5d4b8" stroke="#1b1512" stroke-width="2"/></svg>',
 t:'<svg class="o" viewBox="0 0 40 40"><rect x="3" y="8" width="34" height="24" rx="2" fill="#b23a48" stroke="#1b1512" stroke-width="2.2"/><rect x="8" y="12" width="24" height="16" fill="none" stroke="#f2d0a0" stroke-width="2"/><path d="M20 15l5 5-5 5-5-5z" fill="#f2d0a0"/></svg>'};
 
-const SKIN=["#f2d3b8","#e9bf9a","#c98e62","#8d5a3b","#f5dcc6"];
-const LOOK={A:{s:0,h:"long",hc:"#3b2418",sh:"#2f7d5b"},B:{s:4,h:"bun",hc:"#e3b94f",gl:1,sh:"#d0567a"},C:{s:1,h:"short",hc:"#6b3f22",mu:1,sh:"#c0641c"},D:{s:3,h:"bald",hc:"#1d1410",be:1,sh:"#2e5ea8"},E:{s:0,h:"curly",hc:"#b8441f",sh:"#7a4fa0"},F:{s:1,h:"short",hc:"#9a9a9a",gl:1,sh:"#6b7d1c"},G:{s:2,h:"bob",hc:"#14100e",sh:"#1d8a9a"}};
+const SK={pale:["#f3d9c4","#d9a98a"],light:["#eac3a1","#c58f6c"],olive:["#d3a27a","#a8714f"],tan:["#b87d55","#8a5636"],dark:["#86553a","#5e3a25"]};
+const LOOK={
+A:{sk:"light",hair:"long",hc:"#2e1c14",jaw:"narrow",br:[23.6,23,22.4,24.2],eye:"#4a6b3a",look:.5,lid:.35,mouth:"smirk",ear:1,out:"blouse",jk:"#1f4d3a",lip:"#a8443e"},
+B:{sk:"pale",hair:"bun",hc:"#d9b25a",jaw:"oval",br:[23.2,24,24,23.2],eye:"#3d5f8a",look:0,lid:.3,mouth:"tight",gl:1,out:"collar",jk:"#7a2f45",lip:"#b0605a"},
+C:{sk:"olive",hair:"side",hc:"#4a2c18",jaw:"square",br:[23,24.4,24.4,23],eye:"#4b3020",look:-1,lid:.45,mouth:"frown",mu:1,out:"tie",jk:"#5a3a24",tie:"#9c2b2b",stub:1},
+D:{sk:"dark",hair:"bald",hc:"#18100c",jaw:"square",br:[23.4,24.6,24.6,23.4],eye:"#2a1a10",look:0,lid:.4,mouth:"flat",be:1,out:"turtle",jk:"#1f3a66"},
+E:{sk:"pale",hair:"curly",hc:"#a8401c",jaw:"oval",br:[24,22.4,22.4,24],eye:"#5a7a3a",look:.6,lid:.1,mouth:"open",fr:1,out:"blouse",jk:"#5c3a7a",lip:"#c0675e"},
+F:{sk:"light",hair:"reced",hc:"#a3a3a3",jaw:"square",br:[23.6,24.2,24.2,23.6],eye:"#556",look:0,lid:.5,mouth:"frown",gl:1,wr:1,out:"bow",jk:"#4a5320",tie:"#7a1d2b"},
+G:{sk:"tan",hair:"bobf",hc:"#120d0b",jaw:"narrow",br:[23.4,23.6,23.6,23],eye:"#2b1a10",look:-.6,lid:.55,mouth:"smirk",ear:1,out:"turtle",jk:"#145f6a",lip:"#7a3a34"}};
 function victimLook(v,i){const f=/Baronessa|Marchesa|Contessa|Duchessa/.test(v);
-  return f?{s:[0,4,1,2][i%4],h:["bun","bob","curly","long"][i%4],hc:["#c9c9c9","#e8e2d6","#a9a9a9","#8b6b4a"][i%4],gl:i%2,pe:1,sh:"#4a3a5a",dead:1}
-          :{s:[1,0,3,4][i%4],h:["bald","short","short","bald"][i%4],hc:["#bdbdbd","#7a7a7a","#2a1d16","#d8d8d8"][i%4],mu:i%2===0,be:i%3===1,gl:i%4===2,sh:"#3a3f4a",dead:1}}
-function face(L0,bg){
-  const s=SKIN[L0.s],hc=L0.hc;let back="",top="";
-  if(L0.h==="long")back=`<path d="M10 18Q10 5 20 5Q30 5 30 18L32 33H8z" fill="${hc}"/>`,top=`<path d="M11 17Q12 7 20 7Q28 7 29 17Q24 10 11 17z" fill="${hc}"/>`;
-  if(L0.h==="short")top=`<path d="M10.5 18Q9.5 6 20 6.5Q30.5 6 29.5 18Q28 11 20 11Q12 11 10.5 18z" fill="${hc}"/>`;
-  if(L0.h==="bun")top=`<circle cx="20" cy="5" r="4.2" fill="${hc}"/><path d="M10.8 18Q10 7 20 7.5Q30 7 29.2 18Q27 11.5 20 11.5Q13 11.5 10.8 18z" fill="${hc}"/>`;
-  if(L0.h==="bald")top=`<path d="M10.6 20Q10 15 12 13.5L12.6 20zM29.4 20Q30 15 28 13.5L27.4 20z" fill="${hc}"/>`;
-  if(L0.h==="curly")back=[[11,21],[29,21],[10,15],[30,15]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${hc}"/>`).join(''),top=[[12,12],[15.5,8.5],[20,7.5],[24.5,8.5],[28,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${hc}"/>`).join('');
-  if(L0.h==="bob")back=`<path d="M9.5 23Q8.5 6 20 6Q31.5 6 30.5 23z" fill="${hc}"/>`,top=`<path d="M11 16Q12 8 20 8Q28 8 29 16Q20 12.5 11 16z" fill="${hc}"/>`;
-  const eyes=L0.dead?`<path d="M15 18h3M22 18h3" stroke="#1b1512" stroke-width="1.3" stroke-linecap="round"/>`:`<circle cx="16.5" cy="18" r="1.25" fill="#1b1512"/><circle cx="23.5" cy="18" r="1.25" fill="#1b1512"/>`;
-  const mouth=L0.dead?`<path d="M17.5 23h5" stroke="#1b1512" stroke-width="1.1" stroke-linecap="round"/>`:`<path d="M17 22.2Q20 24.6 23 22.2" fill="none" stroke="#1b1512" stroke-width="1.1" stroke-linecap="round"/>`;
-  const gl=L0.gl?`<g fill="none" stroke="#1b1512" stroke-width="0.9"><circle cx="16.5" cy="18" r="2.7"/><circle cx="23.5" cy="18" r="2.7"/><path d="M19.2 18h1.6"/></g>`:'';
-  const mu=L0.mu?`<path d="M16.3 21.6Q20 19.6 23.7 21.6Q20 22.6 16.3 21.6z" fill="${hc}"/>`:'';
-  const be=L0.be?`<path d="M10.8 19Q11.5 28.5 20 28.5Q28.5 28.5 29.2 19Q27 24.5 20 24.5Q13 24.5 10.8 19z" fill="${hc}"/>`:'';
-  const pe=L0.pe?[14,17,20,23,26].map((x,i)=>`<circle cx="${x}" cy="${30.5+(i==2?1:i%4==0?-.5:.5)}" r="1" fill="#fff" stroke="#1b1512" stroke-width=".3"/>`).join(''):'';
-  return `<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${bg}"/>${back}<path d="M5 41Q5 29 20 29Q35 29 35 41z" fill="${L0.sh}" stroke="#1b1512" stroke-width=".8"/><rect x="17" y="24" width="6" height="6" fill="${s}"/>${pe}<circle cx="20" cy="18" r="9" fill="${s}" stroke="#1b1512" stroke-width=".6"/>${top}${be}${eyes}${gl}${mu}${mouth}</svg>`}
-function faceOf(p){return p==='V'?face(victimLook(L.victim,st.lvl),"#cfc6bb"):face(LOOK[p],PCOL[p])}
+  return f?{sk:["pale","light","olive","pale"][i%4],hair:["bun","bobf","curly","long"][i%4],hc:["#c9c4bd","#e2dccf","#9c9690","#7a5a3e"][i%4],jaw:"oval",br:[23.5,23.8,23.8,23.5],dead:1,mouth:"flat",wr:1,pe:1,out:"blouse",jk:"#3a2f45",lip:"#8a6a68",ear:1}
+          :{sk:["light","pale","tan","olive"][i%4],hair:["reced","slick","side","bald"][i%4],hc:["#bdbdbd","#6a6a6a","#2a1d16","#d0d0d0"][i%4],jaw:["square","oval","square","narrow"][i%4],br:[23.5,23.8,23.8,23.5],dead:1,mouth:"flat",mu:i%2===0,be:i%3===2,gl:i%4===1,wr:1,out:["tie","bow","tie","collar"][i%4],jk:"#2b2f38",tie:["#5a1d1d","#1d2b5a","#2d4a2d","#444"][i%4]}}
+function face(o,bg){
+  const [s,sh]=SK[o.sk],hc=o.hc,P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,ln='stroke="#1b1512" stroke-linecap="round" fill="none"';
+  const dark=c=>c; let back='',front='';
+  const H={
+    long:[P("M16.5 30C14 9 46 9 43.5 30L47 54Q30 58 13 54z",hc),P("M18.5 27C18 11 42.5 10.5 41.8 25C38.5 18 32 16 25.5 17C22.5 19.5 20 22.5 18.5 27z",hc)+`<path d="M25 13Q34 12 40 19" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.2" fill="none"/>`],
+    bun:['',`<circle cx="30" cy="10.5" r="5.8" fill="${hc}"/>`+P("M18.8 25.5C18.5 12.5 41.5 12.5 41.2 25.5C39 19 35 17 30 17C25 17 21 19 18.8 25.5z",hc)+`<path d="M22 19Q30 13.5 38 19M26 9Q30 7 34 9" stroke="#000" stroke-opacity=".18" stroke-width=".6" fill="none"/>`],
+    side:['',P("M18.5 27C17.5 10.5 42.5 10.5 41.5 27C40.5 20.5 39 18.5 35.5 18C30 17.2 24.5 19.5 21.5 17.5C20.2 20.5 19 23.5 18.5 27z",hc)+`<path d="M24 15Q32 12.5 39 17" stroke="#fff" stroke-opacity=".15" stroke-width="1" fill="none"/>`],
+    slick:['',P("M19 25.5C18 12 42 12 41 25.5C38.5 18.5 21.5 18.5 19 25.5z",hc)],
+    bald:['',P("M18.7 31C18.4 24.5 19.5 21.5 21.2 20.2L21.6 31z",hc)+P("M41.3 31C41.6 24.5 40.5 21.5 38.8 20.2L38.4 31z",hc)+`<ellipse cx="26" cy="16.5" rx="4" ry="2" fill="#fff" opacity=".18"/>`],
+    curly:[[[17,32],[43,32],[15.5,25],[44.5,25],[16,39],[44,39]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${hc}"/>`).join(''),[[19,19],[23,14.5],[29,12.5],[35,13.5],[40,17.5],[41.5,22.5],[18,23.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="${hc}" stroke="#000" stroke-opacity=".15" stroke-width=".5"/>`).join('')],
+    reced:['',P("M18.8 29C18.3 21 20 17.5 23.5 16.2C21.8 20.5 21.3 24.5 21.1 29z",hc)+P("M41.2 29C41.7 21 40 17.5 36.5 16.2C38.2 20.5 38.7 24.5 38.9 29z",hc)+`<path d="M25 15.5Q30 14 35 15.5M26.5 17Q30 16 33.5 17" stroke="${hc}" stroke-width=".9" fill="none"/>`],
+    bobf:[P("M16 38C13.5 10.5 46.5 10.5 44 38Q41 40 39.5 37L39 30H21L20.5 37Q19 40 16 38z",hc),P("M18.8 24.5C18.5 12.5 41.5 12.5 41.2 24.5C36 21.5 24 21.5 18.8 24.5z",hc)+`<path d="M23 15Q30 12.5 37 15" stroke="#fff" stroke-opacity=".15" stroke-width="1" fill="none"/>`]
+  }[o.hair]||['',''];
+  back=H[0];front=H[1];
+  const head={oval:"M19 26C19 12.5 41 12.5 41 26C41 36 36 42.5 30 42.5C24 42.5 19 36 19 26z",square:"M19 25C19 12.5 41 12.5 41 25C41 33.5 39.5 39.5 34.5 41.8L25.5 41.8C20.5 39.5 19 33.5 19 25z",narrow:"M20 26C20 12.5 40 12.5 40 26C40 35 35 43 30 43C25 43 20 35 20 26z"}[o.jaw];
+  const ex=[25.3,34.7];
+  let eyes='';
+  for(const x of ex){
+    if(o.dead){eyes+=`<path d="M${x-3} 27.6Q${x} 29 ${x+3} 27.6" stroke="#2a1d18" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M${x-3.2} 27.4Q${x} 25 ${x+3.2} 27.4" fill="${sh}" opacity=".45"/>`;continue}
+    const ix=x+(o.look||0)*1.1,ly=25.3+o.lid*2.6;
+    eyes+=`<path d="M${x-3} 27.2Q${x} 25 ${x+3} 27.2Q${x} 29 ${x-3} 27.2z" fill="#f4efe8"/><circle cx="${ix}" cy="27.2" r="1.45" fill="${o.eye}"/><circle cx="${ix}" cy="27.2" r=".65" fill="#0c0806"/><circle cx="${ix+.45}" cy="26.7" r=".3" fill="#fff"/><path d="M${x-3.2} 27.2Q${x} 24.7 ${x+3.2} 27.2Q${x} ${ly} ${x-3.2} 27.2z" fill="${s}"/><path d="M${x-3.1} 27.2Q${x} ${ly-.1} ${x+3.1} 27.2" stroke="#1b1512" stroke-width=".75" fill="none"/><path d="M${x-2.6} 28.2Q${x} 29.3 ${x+2.6} 28.2" stroke="${sh}" stroke-width=".5" fill="none"/>`;
+  }
+  const b=o.br,bc=o.hair==="reced"||o.hair==="bald"&&0?hc:hc;
+  const brows=`<path d="M22 ${b[0]}Q25 ${Math.min(b[0],b[1])-.9} 28.3 ${b[1]}" stroke="${o.dead?'#6a5a50':bc}" stroke-width="1.35" fill="none" stroke-linecap="round"/><path d="M31.7 ${b[2]}Q35 ${Math.min(b[2],b[3])-.9} 38 ${b[3]}" stroke="${o.dead?'#6a5a50':bc}" stroke-width="1.35" fill="none" stroke-linecap="round"/>`;
+  const nose=`<path d="M30.6 27.5Q30.2 31.5 28.6 33.4Q29.8 34.5 31.8 33.7" stroke="${sh}" stroke-width=".85" fill="none" stroke-linecap="round"/><ellipse cx="31.4" cy="33.4" rx="1.2" ry=".5" fill="${sh}" opacity=".5"/>`;
+  const lip=o.lip||sh;
+  const M={smirk:`<path d="M26.6 37.6Q30 38.3 33.8 36.4" stroke="#3a1f18" stroke-width=".9" ${'fill="none" stroke-linecap="round"'}/><path d="M27.5 38.2Q30.5 39.5 33 37.6" stroke="${lip}" stroke-width="1" fill="none" opacity=".7"/>`,
+    tight:`<path d="M27.3 37.6L32.7 37.6" stroke="#3a1f18" stroke-width="1" stroke-linecap="round"/><path d="M27.8 38.4Q30 39.2 32.2 38.4" stroke="${lip}" stroke-width=".9" fill="none" opacity=".7"/>`,
+    frown:`<path d="M26.6 38.4Q30 36.8 33.4 38.4" stroke="#3a1f18" stroke-width=".95" fill="none" stroke-linecap="round"/><path d="M27.8 39.2Q30 39.9 32.2 39.2" stroke="${lip}" stroke-width=".8" fill="none" opacity=".6"/>`,
+    flat:`<path d="M26.8 37.6Q30 37.9 33.2 37.6" stroke="#3a1f18" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M27.8 38.5Q30 39.2 32.2 38.5" stroke="${lip}" stroke-width=".8" fill="none" opacity=".6"/>`,
+    open:`<path d="M28 37.2Q30 36.4 32 37.2Q31.6 39.6 30 39.6Q28.4 39.6 28 37.2z" fill="#3a1410"/><path d="M27.6 37.2Q30 36 32.4 37.2" stroke="${lip}" stroke-width=".9" fill="none"/>`}[o.mouth];
+  const shade=`<path d="M38.5 22C41 31 37.5 39.5 31 42.2C35.5 37.5 37.5 30.5 38.5 22z" fill="${sh}" opacity=".45"/><path d="M21 31Q23.5 34 24.5 31" stroke="${sh}" stroke-width=".5" fill="none" opacity=".5"/>`;
+  const wr=o.wr?`<path d="M25 19.5Q30 18.6 35 19.5M26.5 21.2Q30 20.5 33.5 21.2M27.4 33.6Q26 35.5 26.4 37.5M32.6 33.6Q34 35.5 33.6 37.5" stroke="${sh}" stroke-width=".55" fill="none" opacity=".8"/>`:'';
+  const stub=o.stub?P("M20.5 31C21 38 25 41.5 30 41.5C35 41.5 39 38 39.5 31C37 35 34 36 30 35.8C26 36 23 35 20.5 31z",hc,'opacity=".28"'):'';
+  const be=o.be?P("M19.5 28.5C19.8 38.5 24.5 44 30 44C35.5 44 40.2 38.5 40.5 28.5C38.5 34.5 35.5 36.6 30 36.3C24.5 36.6 21.5 34.5 19.5 28.5z",hc)+P("M26 39.2Q30 40.5 34 39.2Q32.5 41.2 30 41.2Q27.5 41.2 26 39.2z",hc):'';
+  const mu=(o.mu||o.be)?P("M25.6 36.2Q30 33.8 34.4 36.2Q32.2 37 30 36.3Q27.8 37 25.6 36.2z",hc):'';
+  const fr=o.fr?[[24,31],[25.5,32.3],[23,32.6],[36,31],[34.5,32.3],[37,32.6],[29.5,30.5],[31,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".35" fill="#9a5a3a"/>`).join(''):'';
+  const gl=o.gl?`<g ${ln} stroke-width=".85"><rect x="21.4" y="24.4" width="7.8" height="5.6" rx="1.6"/><rect x="30.8" y="24.4" width="7.8" height="5.6" rx="1.6"/><path d="M29.2 26.4Q30 25.8 30.8 26.4M21.4 26.4L19.3 25.6M38.6 26.4L40.7 25.6"/></g><path d="M22.6 25.4L24.6 25.4" stroke="#fff" stroke-opacity=".55" stroke-width=".6"/>`:'';
+  const ear=`<ellipse cx="19" cy="28.5" rx="2.1" ry="3.6" fill="${s}" stroke="${sh}" stroke-width=".5"/><ellipse cx="41" cy="28.5" rx="2.1" ry="3.6" fill="${s}" stroke="${sh}" stroke-width=".5"/>`+(o.ear?`<circle cx="18.8" cy="33" r=".9" fill="#e8c35a"/><circle cx="41.2" cy="33" r=".9" fill="#e8c35a"/>`:'');
+  const jk=o.jk,out={
+    tie:P("M24 46L30 55L36 46z","#f1ece4")+P("M28.8 47.5L31.2 47.5L32.3 57L30 60.5L27.7 57z",o.tie)+P("M23.5 46L30 56L23 61H14L13 52z",jk,'opacity=".75"')+P("M36.5 46L30 56L37 61H46L47 52z",jk,'opacity=".75"'),
+    bow:P("M24 46L30 54L36 46z","#f1ece4")+P("M25.8 48.5L30 50.6L34.2 48.5L34.2 53L30 50.9L25.8 53z",o.tie,'stroke="#1b1512" stroke-width=".4"'),
+    blouse:P("M23 45.6Q30 54 37 45.6z",s)+(o.pe?[24,26.6,29.2,31.8,34.4,36].map((x,i)=>`<circle cx="${x}" cy="${47.5+Math.sin(i/5*Math.PI)*3.3}" r="1.05" fill="#f6f2ea" stroke="#9a948a" stroke-width=".3"/>`).join(''):''),
+    turtle:P("M24 40.5L36 40.5L37.5 48.5Q30 50.5 22.5 48.5z",jk,'stroke="#000" stroke-opacity=".3" stroke-width=".5"')+`<path d="M24 43.5Q30 45 36 43.5M23.6 46Q30 47.6 36.4 46" stroke="#000" stroke-opacity=".25" stroke-width=".5" fill="none"/>`,
+    collar:P("M24 45.6L26.8 51.5L30 47.2L33.2 51.5L36 45.6z","#f1ece4",'stroke="#1b1512" stroke-width=".4"')}[o.out]||'';
+  const skin=o.dead?`<rect x="0" y="0" width="60" height="60" fill="#8a9aa0" opacity="0"/>`:'';
+  return `<svg class="face" viewBox="7 2 46 52" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="60" height="60" fill="${bg}"/><circle cx="30" cy="24" r="24" fill="#fff" opacity=".13"/>${back}<path d="M3 62C4 50 14 45.5 30 45.5C46 45.5 56 50 57 62z" fill="${jk}" stroke="#1b1512" stroke-width=".7"/><path d="M25 37L25 47.5Q30 49.5 35 47.5L35 37z" fill="${s}"/><path d="M25 40Q30 45 35 40L35 43.5Q30 47 25 43.5z" fill="${sh}" opacity=".55"/>${out}${ear}<path d="${head}" fill="${s}" stroke="#2a1d18" stroke-width=".55"/>${shade}${wr}${stub}${fr}${be}${brows}${eyes}${nose}${mu}${M}${gl}${front}${o.dead?`<path d="${head}" fill="#7d8f96" opacity=".18"/>`:''}</svg>`}
+function faceOf(p){return p==='V'?face(victimLook(L.victim,st.lvl),"#bdb6ac"):face(LOOK[p],PCOL[p])}
 const OBJNAME={P:"pianta",T:"tavolo",L:"scaffale",s:"sedia",t:"tappeto"};
 const $=i=>document.getElementById(i);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -167,7 +206,7 @@ function open(i,keep){
   $('htitle').textContent=`Chi ha ucciso ${L.victim}?`;
   $('hsub').textContent=`${cap(L.victim)} è stato trovato senza vita. Chi era nella stanza con la vittima?`.replace(/^(La .*?) è stato trovato/,'$1 è stata trovata');
   document.documentElement.style.setProperty('--dc',d[1]);
-  $('board').style.gridTemplateColumns=`repeat(${L.n},minmax(0,1fr))`;
+  $('board').style.gridTemplateColumns=$('board').style.gridTemplateRows=`repeat(${L.n},minmax(0,1fr))`;
   // room labels: bottom-most, left-most free cell
   labels={};const n=L.n;
   for(const ch of new Set(L.g.join(''))){let best=null,score=-1;
