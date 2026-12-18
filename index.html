@@ -8,8 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#15110f);--ink:light-dark(#1b1512,#f1ebe2);--panel:light-dark(#fffaf1,#221b17);--line:light-dark(#2a201a,#0a0706);--acc:#c8102e;--mute:light-dark(#6b5d52,#b3a698);--d0:#2f8f4e;--d1:#e08a1e;--d2:#c8102e}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#100d0c;--ink:#ece3d6;--panel:#1b1614;--line:#050403;--acc:#b3122b;--mute:#a3968a;--d0:#2c5a3e;--d1:#94591f;--d2:#86152a}
+:root[data-theme]{color-scheme:dark}
+body{background-image:radial-gradient(ellipse at 50% 0%,#2a211c 0%,#100d0c 70%);background-attachment:fixed}
+.card,.rulesbox{border-color:#3a2f29!important}
+button{border-color:#3a2f29}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0}
@@ -60,6 +63,16 @@ main{max-width:1400px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-temp
 .tok .face{width:100%;height:100%;display:block}
 .tok .bdg{position:absolute;right:0;bottom:0;width:36%;height:36%;border-radius:40% 0 0 0;border-top:2px solid #1b1512;border-left:2px solid #1b1512;color:#fff;display:grid;place-items:center;font:400 clamp(11px,2vw,24px)/1 "Bebas Neue",sans-serif}
 .c.bad .tok{outline:4px solid var(--acc);outline-offset:2px;animation:sh .35s}
+
+.c svg.o{filter:saturate(.45) brightness(.85)}
+.face{filter:saturate(.4) contrast(1.12) sepia(.18) brightness(.92)}
+.tok::after,#pal .sw::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 14px rgba(0,0,0,.75);pointer-events:none;border-radius:inherit}
+.c .lab{background:#1b1614!important;color:#e9dfcf!important;border-color:#000!important}
+#board{box-shadow:0 0 0 2px #3a2f29,0 20px 60px rgba(0,0,0,.6)}
+.tile{background:rgba(0,0,0,.18)!important;border-color:rgba(255,255,255,.35)!important}
+.tile:hover{background:rgba(255,255,255,.08)!important}
+.blk{box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
+#clues li:hover{background:rgba(179,18,43,.15)}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .c.hl::after{content:"";position:absolute;inset:0;background:rgba(255,230,120,.28);pointer-events:none;z-index:1}
 aside{display:grid;gap:16px}
@@ -183,7 +196,7 @@ function face(o,bg){
     collar:P("M24 45.6L26.8 51.5L30 47.2L33.2 51.5L36 45.6z","#f1ece4",'stroke="#1b1512" stroke-width=".4"')}[o.out]||'';
   const skin=o.dead?`<rect x="0" y="0" width="60" height="60" fill="#8a9aa0" opacity="0"/>`:'';
   return `<svg class="face" viewBox="7 2 46 52" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="60" height="60" fill="${bg}"/><circle cx="30" cy="24" r="24" fill="#fff" opacity=".13"/>${back}<path d="M3 62C4 50 14 45.5 30 45.5C46 45.5 56 50 57 62z" fill="${jk}" stroke="#1b1512" stroke-width=".7"/><path d="M25 37L25 47.5Q30 49.5 35 47.5L35 37z" fill="${s}"/><path d="M25 40Q30 45 35 40L35 43.5Q30 47 25 43.5z" fill="${sh}" opacity=".55"/>${out}${ear}<path d="${head}" fill="${s}" stroke="#2a1d18" stroke-width=".55"/>${shade}${wr}${stub}${fr}${be}${brows}${eyes}${nose}${mu}${M}${gl}${front}${o.dead?`<path d="${head}" fill="#7d8f96" opacity=".18"/>`:''}</svg>`}
-function faceOf(p){return p==='V'?face(victimLook(L.victim,st.lvl),"#bdb6ac"):face(LOOK[p],PCOL[p])}
+function faceOf(p){return p==='V'?face(victimLook(L.victim,st.lvl),"#6e6862"):face(LOOK[p],mute(PCOL[p],.35,[10,8,8]))}
 const OBJNAME={P:"pianta",T:"tavolo",L:"scaffale",s:"sedia",t:"tappeto"};
 const $=i=>document.getElementById(i);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -213,7 +226,8 @@ function open(i,keep){
     for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(L.g[r][c]===ch){const s=r*10-c+(L.o[r][c]==='.'?100:0);if(s>score){score=s;best=r*n+c}}labels[best]=ch}
   msg('');draw();scrollTo(0,0);
 }
-function room(ch){return L.rooms['abcdefghijkl'.indexOf(ch)]}
+function mute(h,k=.3,to=[30,24,22]){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255],g=(c[0]+c[1]+c[2])/3;return 'rgb('+c.map((v,i)=>Math.round((v*.78+g*.22)*(1-k)+to[i]*k)).join(',')+')'}
+function room(ch){const r=L.rooms['abcdefghijkl'.indexOf(ch)];return [r[0],r[1],mute(r[2])]}
 function who(r,c){return Object.keys(st.pos).find(k=>st.pos[k][0]===r&&st.pos[k][1]===c)}
 function conflicts(){const bad=new Set(),ks=Object.keys(st.pos);for(const a of ks)for(const b of ks)if(a<b&&(st.pos[a][0]===st.pos[b][0]||st.pos[a][1]===st.pos[b][1])){bad.add(a);bad.add(b)}return bad}
 function draw(){
