@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Murdoku – I delitti della villa</title>
+<meta name="claude:search" content="Puzzle logico interattivo stile Murdoku da proiettare alla lavagna: un sudoku investigativo con 12 casi a difficoltà crescente (facile 6x6, medio 7x7, difficile 8x8). Si scelgono i livelli numerati da blocchi colorati, si piazzano sospettati e vittima sulla pianta di una villa seguendo gli indizi e si scopre l'assassino. Look noir con stanze colorate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#15110f);--ink:light-dark(#1b1512,#f1ebe2);--panel:light-dark(#fffaf1,#221b17);--line:light-dark(#2a201a,#0a0706);--acc:#c8102e;--mute:light-dark(#6b5d52,#b3a698);--d0:#2f8f4e;--d1:#e08a1e;--d2:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#1b1512;color:#f1ebe2;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+header h1{font-size:clamp(36px,5vw,52px)}header h1 b{color:var(--acc);font-weight:400}
+header p{margin:0;color:#c9bcae;font-size:16px;flex:1 1 300px}
+header .chip{font:400 26px/1 "Bebas Neue",sans-serif;color:#fff;padding:8px 14px;border-radius:8px}
+header button{background:#2a211c;color:#f1ebe2;border-color:#5a4a40}
+</style>
+<header><h1>MURDOKU · <b id="htitle">I delitti della villa</b></h1><span class="chip" id="chip" hidden></span><p id="hsub">Un sudoku con un assassino dentro. Scegli un caso.</p><button id="back" hidden>← Livelli</button><button id="fs" aria-label="Schermo intero">⛶ Schermo intero</button></header>
+
+<style>
+#blocks{display:grid;gap:18px}
+#menu{max-width:1240px;margin:0 auto;padding:20px 16px;display:grid;gap:20px}
+.blk{border-radius:16px;padding:18px;color:#fff;display:grid;gap:14px}
+.blk h2{font-size:clamp(34px,4.5vw,48px)}
+.blk h2 small{font:700 16px/1 "Atkinson Hyperlegible",sans-serif;opacity:.9;margin-left:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{aspect-ratio:1.3;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.75);color:#fff;border-radius:14px;font:400 clamp(44px,7vw,84px)/1 "Bebas Neue",sans-serif;position:relative;display:grid;place-items:center}
+.tile:hover{background:rgba(255,255,255,.28)}
+.tile .ok{position:absolute;top:6px;right:10px;font:700 18px/1 "Atkinson Hyperlegible",sans-serif;background:#fff;color:#1b1512;border-radius:20px;padding:4px 8px}
+.tile .v{position:absolute;bottom:6px;left:0;right:0;font:700 13px/1.2 "Atkinson Hyperlegible",sans-serif;opacity:.9;padding:0 6px}
+.rulesbox{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 18px}
+</style>
+<section id="menu">
+<div class="rulesbox"><h2 style="font-size:30px">Come si gioca</h2><ol class="rules" id="rules1"></ol></div>
+<div id="blocks"></div>
+</section>
+
+<style>
+main{max-width:1400px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+#board{display:grid;border:5px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:1;width:100%;max-width:min(100%,82vh);margin:0 auto;background:var(--line);user-select:none}
+.c{position:relative;border:1px solid rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;padding:0;border-radius:0;min-height:0}
+.c svg.o{position:absolute;inset:12%;width:76%;height:76%;pointer-events:none}
+.c.bt{border-top:4px solid var(--line)}.c.bl{border-left:4px solid var(--line)}
+.c .lab{position:absolute;left:3%;bottom:3%;font:700 clamp(8px,1.15vw,13px)/1 "Atkinson Hyperlegible",sans-serif;background:#fff;color:#1b1512;border:2px solid #1b1512;border-radius:20px;padding:2px 5px;z-index:3;pointer-events:none;white-space:nowrap}
+.c .x{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(24px,5vw,60px)/1 "Bebas Neue",sans-serif;color:rgba(160,10,30,.75);z-index:2;pointer-events:none}
+.tok{position:relative;z-index:4;width:78%;height:78%;border-radius:12%;border:3px solid #1b1512;display:grid;place-items:center;font:400 clamp(18px,4vw,46px)/1 "Bebas Neue",sans-serif;color:#fff;box-shadow:0 3px 0 #1b1512;pointer-events:none}
+.c.bad .tok{outline:4px solid var(--acc);outline-offset:2px;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.c.hl::after{content:"";position:absolute;inset:0;background:rgba(255,230,120,.28);pointer-events:none;z-index:1}
+aside{display:grid;gap:16px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:30px;margin-bottom:6px}
+#pal{display:flex;flex-wrap:wrap;gap:8px}
+#pal button{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;font-weight:700}
+#pal .sw{width:36px;height:36px;border-radius:8px;border:2px solid #1b1512;display:grid;place-items:center;color:#fff;font:400 24px/1 "Bebas Neue",sans-serif}
+#pal button[aria-pressed=true]{background:#1b1512;color:#fff;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
+#pal button.used{opacity:.45}
+#clues{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:k}
+#clues li{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;border-radius:8px;cursor:pointer;counter-increment:k;font-size:18px}
+#clues li::before{content:counter(k);flex:none;width:28px;height:28px;border-radius:50%;background:var(--dc,var(--acc));color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+#clues li.done{text-decoration:line-through;opacity:.45}
+#clues li:hover{background:rgba(200,16,46,.08)}
+.rules{margin:0;padding-left:20px;font-size:16px}.rules li{margin:3px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+.bar .main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+#msg{min-height:1.5em;font-weight:700;margin-top:8px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+</style>
+<main id="game" hidden>
+<section><div id="board" role="grid" aria-label="Pianta della villa"></div></section>
+<aside>
+<div class="card"><h2>Personaggi</h2><div id="pal"></div>
+<p class="hint">Scegli un personaggio e tocca una casella. Con «✕ Escludi» segni le caselle impossibili. Tocca un personaggio già piazzato per toglierlo.</p></div>
+<div class="card"><h2>Indizi</h2><ol id="clues"></ol><p class="hint">Tocca un indizio per spuntarlo quando l'hai usato.</p></div>
+<div class="card"><h2>Regole</h2><ol class="rules" id="rules2"></ol></div>
+<div class="card"><div class="bar">
+<button id="undo">↶ Annulla</button><button id="reset">Ricomincia</button><button id="check" class="main">Verifica</button><button id="sol">Soluzione</button>
+</div><div id="msg" role="status"></div></div>
+</aside>
+</main>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(10,6,5,.8);display:none;place-items:center;padding:20px;z-index:20}
+#modal.on{display:grid}
+#modal>div{background:#1b1512;color:#f1ebe2;border:4px solid var(--acc);border-radius:16px;padding:28px;max-width:600px;text-align:center}
+#modal h2{font-size:clamp(40px,7vw,72px);color:var(--acc)}
+#modal p{font-size:20px}
+#modal .bar{justify-content:center}
+#modal button{background:#2a211c;color:#f1ebe2;border-color:#5a4a40}
+#modal #mnext{background:var(--acc);border-color:var(--acc);font-weight:700}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div><h2 id="mt"></h2><p id="mp"></p><div class="bar"><button id="mclose">Chiudi</button><button id="mmenu">Livelli</button><button id="mnext">Livello successivo →</button></div></div></div>
+
+<script>
+{
+const LEVELS=[{"n": 6, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["jjjjll", "jjjjll", "ejkkkl", "eakkkf", "eaaaff", "eeaaff"], "o": [".Ts.P.", "....t.", "L.....", "..s...", "..t..P", ".T...."], "people": ["A", "B", "C", "D", "E", "V"], "victim": "il Conte Ruggeri", "sol": {"A": [0, 3], "B": [2, 1], "C": [3, 0], "D": [1, 2], "E": [5, 5], "V": [4, 4]}, "murderer": "E", "clues": ["Ada era nella prima riga in alto.", "Ada era in sala da pranzo.", "Bea era in sala da pranzo.", "Carlo era nella prima colonna a sinistra.", "Dario era accanto a un tavolo.", "Elena era nell'ultima riga in basso.", "Elena era nell'ultima colonna a destra.", "Il Conte Ruggeri era nello studio."], "diff": 0}, {"n": 6, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["beejjh", "beejjh", "beeddh", "bbdddh", "bblldh", "blllll"], "o": ["T..T.T", "TL..Ls", ".ts.T.", "..T...", "L.sPsP", "......"], "people": ["A", "B", "C", "D", "E", "V"], "victim": "la Baronessa Vitti", "sol": {"A": [2, 0], "B": [0, 2], "C": [1, 5], "D": [5, 3], "E": [4, 4], "V": [3, 1]}, "murderer": "A", "clues": ["Ada era in serra.", "Ada era nella prima colonna a sinistra.", "Bea era nella prima riga in alto.", "Bea era nell'ingresso.", "Carlo era in bagno.", "Dario era in soffitta.", "Elena era seduta su una sedia.", "La Baronessa Vitti era in serra."], "diff": 0}, {"n": 6, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["eehhgg", "eehiig", "aehigg", "aahiig", "lahiig", "lllllg"], "o": ["sT...P", "...tP.", "P.t.s.", ".T.P.L", "tt..Tt", "..tT.t"], "people": ["A", "B", "C", "D", "E", "V"], "victim": "il Dottor Mancini", "sol": {"A": [2, 4], "B": [3, 2], "C": [1, 0], "D": [0, 3], "E": [5, 1], "V": [4, 5]}, "murderer": "A", "clues": ["Ada era seduta su una sedia.", "Bea era in bagno.", "Carlo era nella prima colonna a sinistra.", "Carlo era nell'ingresso.", "Dario era in bagno.", "Dario era nella prima riga in alto.", "Elena era in soffitta.", "Il Dottor Mancini era in piedi su un tappeto."], "diff": 0}, {"n": 6, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["ggggee", "gggeee", "ggjjee", "ggjbee", "aaabbb", "iiiibb"], "o": ["LTL.t.", "PP..st", "s..T.s", "...L.t", ".ss..s", "LsL..."], "people": ["A", "B", "C", "D", "E", "V"], "victim": "la Marchesa Orsi", "sol": {"A": [0, 4], "B": [4, 3], "C": [5, 1], "D": [3, 0], "E": [2, 2], "V": [1, 5]}, "murderer": "A", "clues": ["Ada era nell'ingresso.", "Ada era in piedi su un tappeto.", "Bea era in serra.", "Carlo era nell'ultima riga in basso.", "Dario era accanto a una sedia.", "Dario era in camera.", "La Marchesa Orsi era in piedi su un tappeto.", "La Marchesa Orsi era nell'ingresso.", "La Marchesa Orsi era nell'ultima colonna a destra."], "diff": 0}, {"n": 7, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["hhhaiii", "fhhaiii", "fffaiii", "fflaiie", "lllaiie", "jlleeee", "jjeeeee"], "o": ["...sT..", "Tt..TP.", "...s...", "T...sPt", ".st.ts.", "T.t...t", "...t..."], "people": ["A", "B", "C", "D", "E", "F", "V"], "victim": "il Notaio Ferri", "sol": {"A": [3, 4], "B": [4, 5], "C": [0, 2], "D": [2, 0], "E": [5, 3], "F": [6, 6], "V": [1, 1]}, "murderer": "C", "clues": ["Ada era più a sinistra (più a ovest) di Franco.", "Ada era più in alto (più a nord) di Bea.", "Ada era seduta su una sedia.", "Bea era in cantina.", "Carlo era più in alto (più a nord) di Elena.", "Dario era nella stessa colonna di un tavolo.", "Dario e il Notaio Ferri erano vicini, in diagonale.", "Dario era nello studio.", "Elena era nella stessa riga di un tavolo.", "Il Notaio Ferri era più in alto (più a nord) di Ada."], "diff": 1}, {"n": 7, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["eiiiiii", "eeiiiii", "jeeeeii", "jeeeehh", "jjeellh", "gggglla", "gggllaa"], "o": ["...s.T.", "t....s.", "......T", "....Tt.", "..TLT..", ".PT..TT", "......P"], "people": ["A", "B", "C", "D", "E", "F", "V"], "victim": "lo Zio Arturo", "sol": {"A": [3, 0], "B": [2, 2], "C": [6, 5], "D": [4, 6], "E": [5, 3], "F": [0, 1], "V": [1, 4]}, "murderer": "F", "clues": ["Ada era nella prima colonna a sinistra.", "Accanto a Bea non c'era nessun tavolo.", "Carlo era accanto a una pianta.", "Dario era nella stessa riga di uno scaffale.", "Dario era più in alto (più a nord) di Elena.", "Dario non era in sala da pranzo.", "Franco era in cantina.", "Franco era nella stessa colonna di una pianta.", "Lo Zio Arturo era più a sinistra (più a ovest) di Carlo.", "Lo Zio Arturo era nella stessa colonna di un tavolo."], "diff": 1}, {"n": 7, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["ggggeeb", "iiieebb", "cccebbb", "cccebhh", "clclbhh", "clllhhh", "llllhhh"], "o": [".t...t.", ".P.....", ".Pt..st", ".......", "......t", "...tPP.", ".t...P."], "people": ["A", "B", "C", "D", "E", "F", "V"], "victim": "la Contessa Lanza", "sol": {"A": [0, 1], "B": [5, 0], "C": [3, 2], "D": [1, 5], "E": [6, 4], "F": [4, 3], "V": [2, 6]}, "murderer": "D", "clues": ["Ada era in piedi su un tappeto.", "Bea era nella stessa riga di una pianta.", "Bea era in salotto.", "Carlo era accanto a una pianta.", "Carlo non era in cantina.", "Dario era più a sinistra (più a ovest) della Contessa Lanza.", "Franco era più in alto (più a nord) di Elena.", "Franco era in soffitta.", "La Contessa Lanza era in piedi su un tappeto.", "La Contessa Lanza era nella stessa riga di una pianta."], "diff": 1}, {"n": 7, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["jjjcccc", "jjjcccl", "ejjjccl", "eejjkcl", "eeejkgl", "eeedkgl", "eeddkgg"], "o": ["......L", "..sT.s.", ".......", "..s...L", "L.st.PP", "t..s..P", "s......"], "people": ["A", "B", "C", "D", "E", "F", "V"], "victim": "il Professor Galli", "sol": {"A": [4, 3], "B": [3, 1], "C": [1, 0], "D": [2, 2], "E": [5, 5], "F": [0, 4], "V": [6, 6]}, "murderer": "E", "clues": ["Ada era in piedi su un tappeto.", "Bea era più a sinistra (più a ovest) di Dario.", "Bea era nella stessa riga di uno scaffale.", "Carlo era più in alto (più a nord) di Dario.", "Carlo era nella stessa riga di un tavolo.", "Carlo era nella stessa colonna di uno scaffale.", "Elena era nella stessa riga di una pianta.", "Franco era in salotto.", "Franco era più in alto (più a nord) di Bea.", "Il Professor Galli era in camera."], "diff": 1}, {"n": 8, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["fdddcckk", "fdddckkk", "faddcckk", "faadccck", "faaiieee", "faalieee", "ffalllle", "flllllll"], "o": ["..P..Pt.", ".s.tt...", "..P.s.s.", "T...sP..", "T..s.sP.", "...s.P.t", "t...L.s.", "..s....."], "people": ["A", "B", "C", "D", "E", "F", "G", "V"], "victim": "l'Avvocato Neri", "sol": {"A": [1, 6], "B": [2, 5], "C": [4, 2], "D": [7, 0], "E": [6, 7], "F": [0, 4], "G": [3, 3], "V": [5, 1]}, "murderer": "C", "clues": ["Ada e Bea erano vicine, in diagonale.", "Bea era più a sinistra (più a ovest) di Ada.", "Bea e Franco erano nella stessa stanza.", "Carlo e Gaia erano vicini, in diagonale.", "Carlo e l'Avvocato Neri erano vicini, in diagonale.", "Dario non era in soffitta.", "Elena era nella stessa riga di uno scaffale.", "Gaia era più in alto (più a nord) dell'Avvocato Neri.", "L'Avvocato Neri era più a sinistra (più a ovest) di Gaia."], "diff": 2}, {"n": 8, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["fbbbbbll", "fjjjbbll", "fjjjjgll", "fffjjggl", "hhhggggl", "hiigigel", "hiiiieee", "hhiieeee"], "o": ["T....s.T", "..s...P.", "ttL....T", ".....PP.", "TT...P..", "L....Tt.", ".PPT.tP.", "s.....ss"], "people": ["A", "B", "C", "D", "E", "F", "G", "V"], "victim": "la Duchessa Rossi", "sol": {"A": [1, 0], "B": [7, 3], "C": [4, 6], "D": [0, 2], "E": [5, 1], "F": [6, 7], "G": [3, 4], "V": [2, 5]}, "murderer": "C", "clues": ["Ada era più in alto (più a nord) di Gaia.", "Ada era più a sinistra (più a ovest) di Elena.", "Ada era più in alto (più a nord) della Duchessa Rossi.", "Bea era più a sinistra (più a ovest) di Gaia.", "Bea ed Elena erano nella stessa stanza.", "Dario era nella stessa colonna di uno scaffale.", "Dario era più in alto (più a nord) di Ada.", "Elena era nella stessa riga di uno scaffale.", "Franco non era in camera.", "Gaia era più in alto (più a nord) di Elena.", "Gaia era più a sinistra (più a ovest) della Duchessa Rossi.", "La Duchessa Rossi era più a sinistra (più a ovest) di Carlo.", "La Duchessa Rossi era più a sinistra (più a ovest) di Franco."], "diff": 2}, {"n": 8, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["bdddhhhh", "bdddhhhh", "bbddhhhh", "eeeeehch", "jeeggccc", "jjgggccc", "jggggccc", "kkkkkccc"], "o": [".sP..tst", ".tTss..s", "..T....s", "T.......", "...T..T.", "T.t.tPTT", ".....Tt.", "....Ts.."], "people": ["A", "B", "C", "D", "E", "F", "G", "V"], "victim": "il Colonnello Bassi", "sol": {"A": [2, 3], "B": [1, 7], "C": [3, 4], "D": [5, 2], "E": [4, 5], "F": [0, 0], "G": [7, 6], "V": [6, 1]}, "murderer": "D", "clues": ["Ada era più a sinistra (più a ovest) di Carlo.", "Ada era più in alto (più a nord) di Carlo.", "Bea era più in alto (più a nord) di Ada.", "Carlo era più a sinistra (più a ovest) di Elena.", "Carlo era più in alto (più a nord) del Colonnello Bassi.", "Dario era più a sinistra (più a ovest) di Ada.", "Dario era nella stessa colonna di una pianta.", "Dario era nella stessa riga di una pianta.", "Elena era più in alto (più a nord) di Gaia.", "Elena era più a sinistra (più a ovest) di Gaia.", "Franco era più in alto (più a nord) di Bea.", "Gaia era più a sinistra (più a ovest) di Bea."], "diff": 2}, {"n": 8, "rooms": [["Biblioteca", "in biblioteca", "#c9a27a"], ["Serra", "in serra", "#8fbf8f"], ["Salotto", "in salotto", "#d9a48f"], ["Cucina", "in cucina", "#e8c66a"], ["Ingresso", "nell'ingresso", "#c7c2b8"], ["Studio", "nello studio", "#9fb3d1"], ["Camera", "in camera", "#c3a6cf"], ["Bagno", "in bagno", "#9ed0d6"], ["Cantina", "in cantina", "#a89582"], ["Sala da pranzo", "in sala da pranzo", "#e0b0a0"], ["Veranda", "in veranda", "#b8d48a"], ["Soffitta", "in soffitta", "#d6c49a"]], "g": ["eeeeaccc", "eeefaaaa", "befffaaa", "bebfllll", "bbbbllll", "kkbbllll", "kkhhhhhl", "kkhhhhhh"], "o": ["...tT.T.", "....T...", "t.......", "..T.....", "ss..T.s.", ".L..t...", "...P....", ".Ps.tT.."], "people": ["A", "B", "C", "D", "E", "F", "G", "V"], "victim": "il Maggiordomo Tito", "sol": {"A": [6, 0], "B": [0, 3], "C": [4, 1], "D": [1, 2], "E": [2, 7], "F": [3, 6], "G": [7, 4], "V": [5, 5]}, "murderer": "F", "clues": ["Ada era più in alto (più a nord) di Gaia.", "Accanto ad Ada non c'era nessuna sedia.", "Bea e Dario erano vicini, in diagonale.", "Bea era più a sinistra (più a ovest) di Gaia.", "Bea non era nello studio.", "Carlo era nella stessa colonna di uno scaffale.", "Dario era più a sinistra (più a ovest) di Bea.", "Accanto a Dario non c'era nessuna sedia.", "Elena era più in alto (più a nord) di Franco.", "Franco era più a sinistra (più a ovest) di Elena.", "Franco era più in alto (più a nord) di Carlo.", "Gaia era più a sinistra (più a ovest) di Franco.", "Il Maggiordomo Tito era accanto a un tavolo."], "diff": 2}];
+const DIFF=[["Facile","var(--d0)","6×6 · 5 sospettati"],["Medio","var(--d1)","7×7 · 6 sospettati"],["Difficile","var(--d2)","8×8 · 7 sospettati"]];
+const PCOL={A:"#2f7d5b",B:"#d0567a",C:"#c0641c",D:"#2e5ea8",E:"#7a4fa0",F:"#6b7d1c",G:"#1d8a9a",V:"#1b1512"};
+const PNAME={A:"Ada",B:"Bea",C:"Carlo",D:"Dario",E:"Elena",F:"Franco",G:"Gaia"};
+const BLOCK="PTL";
+const RULES=`<li>In ogni <b>riga</b> e in ogni <b>colonna</b> c'è esattamente <b>una persona</b>.</li><li>Si può stare su <b>sedie</b> e <b>tappeti</b>, non su tavoli, piante e scaffali.</li><li>«Accanto» vale anche in diagonale.</li><li>L'<b>assassino</b> è l'unica persona che era nella <b>stessa stanza della vittima</b>.</li>`;
+const ICON={
+P:'<svg class="o" viewBox="0 0 40 40"><path d="M20 22C14 10 6 8 4 9c6 2 10 7 13 14M20 22c0-10 2-16 6-19-1 7-2 13-4 19M20 22c5-7 11-10 16-9-6 2-10 6-13 11" fill="#3f8f5e" stroke="#1b1512" stroke-width="1.6"/><path d="M11 23h18l-3 13H14z" fill="#b5652f" stroke="#1b1512" stroke-width="2"/></svg>',
+T:'<svg class="o" viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="26" rx="2" fill="#e7d27f" stroke="#1b1512" stroke-width="2.4"/><rect x="8" y="11" width="24" height="16" fill="none" stroke="#b49a3c" stroke-width="1.6"/><path d="M6 32v5M34 32v5" stroke="#1b1512" stroke-width="2.4"/></svg>',
+L:'<svg class="o" viewBox="0 0 40 40"><rect x="5" y="3" width="30" height="34" fill="#6b4a2f" stroke="#1b1512" stroke-width="2.4"/><path d="M5 14h30M5 25h30" stroke="#1b1512" stroke-width="2"/><g fill="#f3e3c0"><rect x="8" y="6" width="3" height="8"/><rect x="12" y="7" width="3" height="7"/><rect x="17" y="6" width="3" height="8"/><rect x="24" y="17" width="3" height="8"/><rect x="9" y="17" width="3" height="8"/><rect x="13" y="28" width="3" height="9"/><rect x="27" y="28" width="3" height="9"/></g></svg>',
+s:'<svg class="o" viewBox="0 0 40 40"><path d="M9 8q11-6 22 0v20H9z" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="5" y="17" width="6" height="15" rx="3" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="29" y="17" width="6" height="15" rx="3" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="11" y="22" width="18" height="9" rx="2" fill="#e5d4b8" stroke="#1b1512" stroke-width="2"/></svg>',
+t:'<svg class="o" viewBox="0 0 40 40"><rect x="3" y="8" width="34" height="24" rx="2" fill="#b23a48" stroke="#1b1512" stroke-width="2.2"/><rect x="8" y="12" width="24" height="16" fill="none" stroke="#f2d0a0" stroke-width="2"/><path d="M20 15l5 5-5 5-5-5z" fill="#f2d0a0"/></svg>'};
+const OBJNAME={P:"pianta",T:"tavolo",L:"scaffale",s:"sedia",t:"tappeto"};
+const $=i=>document.getElementById(i);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+let solved=[];try{solved=JSON.parse(localStorage.getItem('murdoku-solved')||'[]')}catch(e){}
+function markSolved(i){if(!solved.includes(i))solved.push(i);try{localStorage.setItem('murdoku-solved',JSON.stringify(solved))}catch(e){}}
+let st={screen:'menu',lvl:0,pos:{},x:[],sel:'A',done:[],hist:[]};
+let L=null,labels={};
+$('rules1').innerHTML=RULES;$('rules2').innerHTML=RULES;
+function pname(p){return p==='V'?cap(L.victim)+' (vittima)':PNAME[p]}
+function menu(){
+  st.screen='menu';$('menu').hidden=false;$('game').hidden=true;$('back').hidden=true;$('chip').hidden=true;
+  $('htitle').textContent='I delitti della villa';$('hsub').textContent='Un sudoku con un assassino dentro. Scegli un caso.';
+  $('blocks').innerHTML=DIFF.map((d,k)=>`<div class="blk" style="background:${d[1]}"><h2>${d[0]}<small>${d[2]}</small></h2><div class="tiles">${LEVELS.map((lv,i)=>i).filter(i=>LEVELS[i].diff===k).map(i=>`<button class="tile" data-l="${i}" aria-label="Livello ${i+1}">${i+1}${solved.includes(i)?'<span class="ok">✓ Risolto</span>':''}<span class="v">${cap(LEVELS[i].victim)}</span></button>`).join('')}</div></div>`).join('');
+}
+function open(i,keep){
+  st.screen='game';st.lvl=i;L=LEVELS[i];
+  if(!keep){st.pos={};st.x=[];st.done=[];st.hist=[];st.sel='A'}
+  $('menu').hidden=true;$('game').hidden=false;$('back').hidden=false;
+  const d=DIFF[L.diff];$('chip').hidden=false;$('chip').textContent=`Livello ${i+1} · ${d[0]}`;$('chip').style.background=d[1];
+  $('htitle').textContent=`Chi ha ucciso ${L.victim}?`;
+  $('hsub').textContent=`${cap(L.victim)} è stato trovato senza vita. Chi era nella stanza con la vittima?`.replace(/^(La .*?) è stato trovato/,'$1 è stata trovata');
+  document.documentElement.style.setProperty('--dc',d[1]);
+  $('board').style.gridTemplateColumns=`repeat(${L.n},minmax(0,1fr))`;
+  // room labels: bottom-most, left-most free cell
+  labels={};const n=L.n;
+  for(const ch of new Set(L.g.join(''))){let best=null,score=-1;
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(L.g[r][c]===ch){const s=r*10-c+(L.o[r][c]==='.'?100:0);if(s>score){score=s;best=r*n+c}}labels[best]=ch}
+  msg('');draw();scrollTo(0,0);
+}
+function room(ch){return L.rooms['abcdefghijkl'.indexOf(ch)]}
+function who(r,c){return Object.keys(st.pos).find(k=>st.pos[k][0]===r&&st.pos[k][1]===c)}
+function conflicts(){const bad=new Set(),ks=Object.keys(st.pos);for(const a of ks)for(const b of ks)if(a<b&&(st.pos[a][0]===st.pos[b][0]||st.pos[a][1]===st.pos[b][1])){bad.add(a);bad.add(b)}return bad}
+function draw(){
+  const bad=conflicts(),n=L.n;let h='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const ch=L.g[r][c],rm=room(ch),o=L.o[r][c],w=who(r,c);
+    const cls=['c'];if(r>0&&L.g[r-1][c]!==ch)cls.push('bt');if(c>0&&L.g[r][c-1]!==ch)cls.push('bl');if(w&&bad.has(w))cls.push('bad');
+    const lab=labels[r*n+c]?`<span class="lab">${rm[0]}</span>`:'';
+    h+=`<button class="${cls.join(' ')}" data-r="${r}" data-c="${c}" style="background:${rm[2]};${(r+c)%2?'filter:brightness(.94)':''}" aria-label="Riga ${r+1} colonna ${c+1}, ${rm[0]}${o!=='.'?', '+OBJNAME[o]:''}${w?', '+pname(w):''}">${ICON[o]||''}${st.x.includes(r*n+c)&&!w?'<span class="x">✕</span>':''}${w?`<span class="tok" style="background:${PCOL[w]}">${w==='V'?'✝':w}</span>`:''}${lab}</button>`;
+  }
+  $('board').innerHTML=h;
+  $('pal').innerHTML=L.people.map(p=>`<button data-p="${p}" aria-pressed="${st.sel===p}" class="${st.pos[p]?'used':''}"><span class="sw" style="background:${PCOL[p]}">${p==='V'?'✝':p}</span>${pname(p)}</button>`).join('')+`<button data-p="X" aria-pressed="${st.sel==='X'}"><span class="sw" style="background:#fff;color:#c8102e">✕</span>Escludi</button>`;
+  $('clues').innerHTML=L.clues.map((t,i)=>`<li data-i="${i}" class="${st.done.includes(i)?'done':''}">${t}</li>`).join('');
+}
+function save(){st.hist.push(JSON.stringify({pos:st.pos,x:st.x}));if(st.hist.length>200)st.hist.shift()}
+function msg(t){$('msg').textContent=t}
+$('board').addEventListener('click',e=>{
+  const b=e.target.closest('.c');if(!b)return;const r=+b.dataset.r,c=+b.dataset.c,w=who(r,c),k=r*L.n+c;
+  save();
+  if(w){delete st.pos[w];msg('');draw();return}
+  if(st.sel==='X'){st.x=st.x.includes(k)?st.x.filter(v=>v!==k):[...st.x,k];draw();return}
+  if(BLOCK.includes(L.o[r][c])){st.hist.pop();msg(`Qui c'è ${L.o[r][c]==='L'?'uno':L.o[r][c]==='P'?'una':'un'} ${OBJNAME[L.o[r][c]]}: nessuno può starci sopra.`);return}
+  st.pos[st.sel]=[r,c];st.x=st.x.filter(v=>v!==k);msg('');
+  const next=L.people.find(p=>!st.pos[p]);if(next)st.sel=next;
+  draw();
+});
+$('board').addEventListener('mouseover',e=>{const b=e.target.closest('.c');document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));if(!b)return;document.querySelectorAll(`.c[data-r="${b.dataset.r}"],.c[data-c="${b.dataset.c}"]`).forEach(x=>x.classList.add('hl'))});
+$('board').addEventListener('mouseleave',()=>document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl')));
+$('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.sel=b.dataset.p;draw()});
+$('clues').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;st.done=st.done.includes(i)?st.done.filter(v=>v!==i):[...st.done,i];draw()});
+$('blocks').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)open(+b.dataset.l)});
+$('back').onclick=menu;
+const fsBtn=$('fs'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+fsBtn.onclick=async()=>{try{if(fsEl()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen).call(d)}}catch(e){msg('Il browser non permette lo schermo intero qui: premi F11.')}};
+const fsUpd=()=>fsBtn.textContent=fsEl()?'✕ Esci da schermo intero':'⛶ Schermo intero';
+document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('webkitfullscreenchange',fsUpd);
+$('undo').onclick=()=>{const p=st.hist.pop();if(!p)return;Object.assign(st,JSON.parse(p));msg('');draw()};
+$('reset').onclick=()=>{save();st.pos={};st.x=[];st.done=[];st.sel='A';msg('');draw()};
+let solArm=false;
+$('sol').onclick=()=>{if(!solArm){solArm=true;$('sol').textContent='Sicuro? Tocca ancora';setTimeout(()=>{solArm=false;$('sol').textContent='Soluzione'},3000);return}
+  solArm=false;$('sol').textContent='Soluzione';save();st.pos=JSON.parse(JSON.stringify(L.sol));st.x=[];draw();reveal(false)};
+function reveal(won){
+  if(won)markSolved(st.lvl);
+  const m=L.murderer,rm=room(L.g[L.sol.V[0]][L.sol.V[1]]);
+  $('mt').textContent=`È stat${'ABEG'.includes(m)?'a':'o'} ${PNAME[m]}!`;
+  $('mp').textContent=`${PNAME[m]} era l'unic${'ABEG'.includes(m)?'a':'o'} ${rm[1]} insieme a ${L.victim}. Caso chiuso.`.replace(/insieme a il /,'insieme al ').replace(/insieme a la /,'insieme alla ').replace(/insieme a lo /,'insieme allo ').replace(/insieme a l'/,"insieme all'");
+  $('mnext').hidden=st.lvl>=LEVELS.length-1;
+  $('modal').classList.add('on');$('mclose').focus()}
+$('check').onclick=()=>{
+  const n=Object.keys(st.pos).length,tot=L.people.length;
+  if(conflicts().size){msg('Due persone sono sulla stessa riga o colonna!');return}
+  const wrong=Object.keys(st.pos).filter(k=>st.pos[k][0]!==L.sol[k][0]||st.pos[k][1]!==L.sol[k][1]);
+  if(n<tot){msg(wrong.length?`Attenzione: ${wrong.length} ${wrong.length>1?'personaggi non sono':'personaggio non è'} al posto giusto.`:`Finora tutto giusto! Mancano ${tot-n} personaggi.`);return}
+  if(wrong.length){msg(`${wrong.length} ${wrong.length>1?'personaggi sono':'personaggio è'} fuori posto. Rileggete gli indizi!`);return}
+  reveal(true)};
+const closeM=()=>$('modal').classList.remove('on');
+$('mclose').onclick=closeM;
+$('mmenu').onclick=()=>{closeM();menu()};
+$('mnext').onclick=()=>{closeM();open(st.lvl+1)};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+function start(d){
+  if(d&&d.screen==='game'&&LEVELS[d.lvl]){st={...st,...d,hist:[]};open(d.lvl,true)}else menu()}
+window.claude?.hot?.snapshot(()=>({screen:st.screen,lvl:st.lvl,pos:st.pos,x:st.x,sel:st.sel,done:st.done}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
