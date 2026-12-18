@@ -56,7 +56,9 @@ main{max-width:1400px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-temp
 .c.bt{border-top:4px solid var(--line)}.c.bl{border-left:4px solid var(--line)}
 .c .lab{position:absolute;left:3%;bottom:3%;font:700 clamp(8px,1.15vw,13px)/1 "Atkinson Hyperlegible",sans-serif;background:#fff;color:#1b1512;border:2px solid #1b1512;border-radius:20px;padding:2px 5px;z-index:3;pointer-events:none;white-space:nowrap}
 .c .x{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(24px,5vw,60px)/1 "Bebas Neue",sans-serif;color:rgba(160,10,30,.75);z-index:2;pointer-events:none}
-.tok{position:relative;z-index:4;width:78%;height:78%;border-radius:12%;border:3px solid #1b1512;display:grid;place-items:center;font:400 clamp(18px,4vw,46px)/1 "Bebas Neue",sans-serif;color:#fff;box-shadow:0 3px 0 #1b1512;pointer-events:none}
+.tok{position:relative;z-index:4;width:84%;height:84%;border-radius:12%;border:3px solid #1b1512;box-shadow:0 3px 0 #1b1512;pointer-events:none;overflow:visible}
+.tok .face{width:100%;height:100%;display:block;border-radius:9%}
+.tok .bdg{position:absolute;right:-10%;bottom:-10%;width:44%;height:44%;border-radius:50%;border:2px solid #1b1512;color:#fff;display:grid;place-items:center;font:400 clamp(12px,2.3vw,28px)/1 "Bebas Neue",sans-serif}
 .c.bad .tok{outline:4px solid var(--acc);outline-offset:2px;animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .c.hl::after{content:"";position:absolute;inset:0;background:rgba(255,230,120,.28);pointer-events:none;z-index:1}
@@ -65,7 +67,10 @@ aside{display:grid;gap:16px}
 .card h2{font-size:30px;margin-bottom:6px}
 #pal{display:flex;flex-wrap:wrap;gap:8px}
 #pal button{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;font-weight:700}
-#pal .sw{width:36px;height:36px;border-radius:8px;border:2px solid #1b1512;display:grid;place-items:center;color:#fff;font:400 24px/1 "Bebas Neue",sans-serif}
+#pal .sw{position:relative;width:52px;height:52px;border-radius:8px;border:2px solid #1b1512;flex:none}
+#pal .sw .face{width:100%;height:100%;display:block;border-radius:6px}
+#pal .sw .bdg{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:50%;border:2px solid #1b1512;color:#fff;display:grid;place-items:center;font:400 17px/1 "Bebas Neue",sans-serif}
+#pal button{padding-right:14px}
 #pal button[aria-pressed=true]{background:#1b1512;color:#fff;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
 #pal button.used{opacity:.45}
 #clues{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:k}
@@ -118,6 +123,28 @@ T:'<svg class="o" viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="26" r
 L:'<svg class="o" viewBox="0 0 40 40"><rect x="5" y="3" width="30" height="34" fill="#6b4a2f" stroke="#1b1512" stroke-width="2.4"/><path d="M5 14h30M5 25h30" stroke="#1b1512" stroke-width="2"/><g fill="#f3e3c0"><rect x="8" y="6" width="3" height="8"/><rect x="12" y="7" width="3" height="7"/><rect x="17" y="6" width="3" height="8"/><rect x="24" y="17" width="3" height="8"/><rect x="9" y="17" width="3" height="8"/><rect x="13" y="28" width="3" height="9"/><rect x="27" y="28" width="3" height="9"/></g></svg>',
 s:'<svg class="o" viewBox="0 0 40 40"><path d="M9 8q11-6 22 0v20H9z" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="5" y="17" width="6" height="15" rx="3" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="29" y="17" width="6" height="15" rx="3" fill="#f2e6d3" stroke="#1b1512" stroke-width="2.2"/><rect x="11" y="22" width="18" height="9" rx="2" fill="#e5d4b8" stroke="#1b1512" stroke-width="2"/></svg>',
 t:'<svg class="o" viewBox="0 0 40 40"><rect x="3" y="8" width="34" height="24" rx="2" fill="#b23a48" stroke="#1b1512" stroke-width="2.2"/><rect x="8" y="12" width="24" height="16" fill="none" stroke="#f2d0a0" stroke-width="2"/><path d="M20 15l5 5-5 5-5-5z" fill="#f2d0a0"/></svg>'};
+
+const SKIN=["#f2d3b8","#e9bf9a","#c98e62","#8d5a3b","#f5dcc6"];
+const LOOK={A:{s:0,h:"long",hc:"#3b2418",sh:"#2f7d5b"},B:{s:4,h:"bun",hc:"#e3b94f",gl:1,sh:"#d0567a"},C:{s:1,h:"short",hc:"#6b3f22",mu:1,sh:"#c0641c"},D:{s:3,h:"bald",hc:"#1d1410",be:1,sh:"#2e5ea8"},E:{s:0,h:"curly",hc:"#b8441f",sh:"#7a4fa0"},F:{s:1,h:"short",hc:"#9a9a9a",gl:1,sh:"#6b7d1c"},G:{s:2,h:"bob",hc:"#14100e",sh:"#1d8a9a"}};
+function victimLook(v,i){const f=/Baronessa|Marchesa|Contessa|Duchessa/.test(v);
+  return f?{s:[0,4,1,2][i%4],h:["bun","bob","curly","long"][i%4],hc:["#c9c9c9","#e8e2d6","#a9a9a9","#8b6b4a"][i%4],gl:i%2,pe:1,sh:"#4a3a5a",dead:1}
+          :{s:[1,0,3,4][i%4],h:["bald","short","short","bald"][i%4],hc:["#bdbdbd","#7a7a7a","#2a1d16","#d8d8d8"][i%4],mu:i%2===0,be:i%3===1,gl:i%4===2,sh:"#3a3f4a",dead:1}}
+function face(L0,bg){
+  const s=SKIN[L0.s],hc=L0.hc;let back="",top="";
+  if(L0.h==="long")back=`<path d="M10 18Q10 5 20 5Q30 5 30 18L32 33H8z" fill="${hc}"/>`,top=`<path d="M11 17Q12 7 20 7Q28 7 29 17Q24 10 11 17z" fill="${hc}"/>`;
+  if(L0.h==="short")top=`<path d="M10.5 18Q9.5 6 20 6.5Q30.5 6 29.5 18Q28 11 20 11Q12 11 10.5 18z" fill="${hc}"/>`;
+  if(L0.h==="bun")top=`<circle cx="20" cy="5" r="4.2" fill="${hc}"/><path d="M10.8 18Q10 7 20 7.5Q30 7 29.2 18Q27 11.5 20 11.5Q13 11.5 10.8 18z" fill="${hc}"/>`;
+  if(L0.h==="bald")top=`<path d="M10.6 20Q10 15 12 13.5L12.6 20zM29.4 20Q30 15 28 13.5L27.4 20z" fill="${hc}"/>`;
+  if(L0.h==="curly")back=[[11,21],[29,21],[10,15],[30,15]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${hc}"/>`).join(''),top=[[12,12],[15.5,8.5],[20,7.5],[24.5,8.5],[28,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${hc}"/>`).join('');
+  if(L0.h==="bob")back=`<path d="M9.5 23Q8.5 6 20 6Q31.5 6 30.5 23z" fill="${hc}"/>`,top=`<path d="M11 16Q12 8 20 8Q28 8 29 16Q20 12.5 11 16z" fill="${hc}"/>`;
+  const eyes=L0.dead?`<path d="M15 18h3M22 18h3" stroke="#1b1512" stroke-width="1.3" stroke-linecap="round"/>`:`<circle cx="16.5" cy="18" r="1.25" fill="#1b1512"/><circle cx="23.5" cy="18" r="1.25" fill="#1b1512"/>`;
+  const mouth=L0.dead?`<path d="M17.5 23h5" stroke="#1b1512" stroke-width="1.1" stroke-linecap="round"/>`:`<path d="M17 22.2Q20 24.6 23 22.2" fill="none" stroke="#1b1512" stroke-width="1.1" stroke-linecap="round"/>`;
+  const gl=L0.gl?`<g fill="none" stroke="#1b1512" stroke-width="0.9"><circle cx="16.5" cy="18" r="2.7"/><circle cx="23.5" cy="18" r="2.7"/><path d="M19.2 18h1.6"/></g>`:'';
+  const mu=L0.mu?`<path d="M16.3 21.6Q20 19.6 23.7 21.6Q20 22.6 16.3 21.6z" fill="${hc}"/>`:'';
+  const be=L0.be?`<path d="M10.8 19Q11.5 28.5 20 28.5Q28.5 28.5 29.2 19Q27 24.5 20 24.5Q13 24.5 10.8 19z" fill="${hc}"/>`:'';
+  const pe=L0.pe?[14,17,20,23,26].map((x,i)=>`<circle cx="${x}" cy="${30.5+(i==2?1:i%4==0?-.5:.5)}" r="1" fill="#fff" stroke="#1b1512" stroke-width=".3"/>`).join(''):'';
+  return `<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${bg}"/>${back}<path d="M5 41Q5 29 20 29Q35 29 35 41z" fill="${L0.sh}" stroke="#1b1512" stroke-width=".8"/><rect x="17" y="24" width="6" height="6" fill="${s}"/>${pe}<circle cx="20" cy="18" r="9" fill="${s}" stroke="#1b1512" stroke-width=".6"/>${top}${be}${eyes}${gl}${mu}${mouth}</svg>`}
+function faceOf(p){return p==='V'?face(victimLook(L.victim,st.lvl),"#cfc6bb"):face(LOOK[p],PCOL[p])}
 const OBJNAME={P:"pianta",T:"tavolo",L:"scaffale",s:"sedia",t:"tappeto"};
 const $=i=>document.getElementById(i);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -156,10 +183,10 @@ function draw(){
     const ch=L.g[r][c],rm=room(ch),o=L.o[r][c],w=who(r,c);
     const cls=['c'];if(r>0&&L.g[r-1][c]!==ch)cls.push('bt');if(c>0&&L.g[r][c-1]!==ch)cls.push('bl');if(w&&bad.has(w))cls.push('bad');
     const lab=labels[r*n+c]?`<span class="lab">${rm[0]}</span>`:'';
-    h+=`<button class="${cls.join(' ')}" data-r="${r}" data-c="${c}" style="background:${rm[2]};${(r+c)%2?'filter:brightness(.94)':''}" aria-label="Riga ${r+1} colonna ${c+1}, ${rm[0]}${o!=='.'?', '+OBJNAME[o]:''}${w?', '+pname(w):''}">${ICON[o]||''}${st.x.includes(r*n+c)&&!w?'<span class="x">✕</span>':''}${w?`<span class="tok" style="background:${PCOL[w]}">${w==='V'?'✝':w}</span>`:''}${lab}</button>`;
+    h+=`<button class="${cls.join(' ')}" data-r="${r}" data-c="${c}" style="background:${rm[2]};${(r+c)%2?'filter:brightness(.94)':''}" aria-label="Riga ${r+1} colonna ${c+1}, ${rm[0]}${o!=='.'?', '+OBJNAME[o]:''}${w?', '+pname(w):''}">${ICON[o]||''}${st.x.includes(r*n+c)&&!w?'<span class="x">✕</span>':''}${w?`<span class="tok">${faceOf(w)}<b class="bdg" style="background:${PCOL[w]}">${w==='V'?'✝':w}</b></span>`:''}${lab}</button>`;
   }
   $('board').innerHTML=h;
-  $('pal').innerHTML=L.people.map(p=>`<button data-p="${p}" aria-pressed="${st.sel===p}" class="${st.pos[p]?'used':''}"><span class="sw" style="background:${PCOL[p]}">${p==='V'?'✝':p}</span>${pname(p)}</button>`).join('')+`<button data-p="X" aria-pressed="${st.sel==='X'}"><span class="sw" style="background:#fff;color:#c8102e">✕</span>Escludi</button>`;
+  $('pal').innerHTML=L.people.map(p=>`<button data-p="${p}" aria-pressed="${st.sel===p}" class="${st.pos[p]?'used':''}"><span class="sw">${faceOf(p)}<b class="bdg" style="background:${PCOL[p]}">${p==='V'?'✝':p}</b></span>${pname(p)}</button>`).join('')+`<button data-p="X" aria-pressed="${st.sel==='X'}"><span class="sw" style="background:#fff;color:#c8102e;display:grid;place-items:center;font:400 30px/1 'Bebas Neue',sans-serif">✕</span>Escludi</button>`;
   $('clues').innerHTML=L.clues.map((t,i)=>`<li data-i="${i}" class="${st.done.includes(i)?'done':''}">${t}</li>`).join('');
 }
 function save(){st.hist.push(JSON.stringify({pos:st.pos,x:st.x}));if(st.hist.length>200)st.hist.shift()}
